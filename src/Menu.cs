@@ -904,6 +904,14 @@ internal static class Menu
         Cursor.lockState = oldLock; Cursor.visible = oldVisible;
     }
 
+    /// The mod is being switched off: close (cursor and controls come back) and remove the menu.
+    public static void Shutdown()
+    {
+        Close();
+        if (root != null) Object.Destroy(root);
+        root = null;
+    }
+
     /// Esc: out of the editor first, then out of the menu.
     public static void Back()
     {

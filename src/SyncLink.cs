@@ -41,6 +41,23 @@ internal static class SyncLink
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Unlink() => FIHSync.Share.Unregister("cape");
+
+    /// The mod is being switched off: other players' capes get their own look back, and we stop sharing.
+    internal static void Stop()
+    {
+        foreach (var r in remote.Values)
+        {
+            Restore(r);
+            if (r.Texture != null) Object.Destroy(r.Texture);
+        }
+        remote.Clear();
+        if (!linked) return;
+        linked = false;
+        try { Unlink(); } catch (Exception) { /* an older FIH Sync without Unregister */ }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     static void Link() => FIHSync.Share.Register("cape", Version, Data, Received, Gone);
 
     // ---------------------------------------------------------------- sending

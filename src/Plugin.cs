@@ -19,7 +19,7 @@ namespace CapeEditor;
 [BepInDependency("com.fabuleo8796.fihsync", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
-    public const string Guid = "com.fabuleo8796.capeeditor", Version = "1.1.1";
+    public const string Guid = "com.fabuleo8796.capeeditor", Version = "1.2.0";
     internal static ManualLogSource Logger;
     internal static ConfigEntry<Key> MenuKey, ToggleKey;
     internal static ConfigEntry<bool> Enabled;
@@ -41,7 +41,7 @@ public class Plugin : BasePlugin
         Library.Load();
         Worker.Start();
         ClassInjector.RegisterTypeInIl2Cpp<CapeDriver>();
-        var host = new GameObject("CapeEditor");
+        host = new GameObject("CapeEditor");
         Object.DontDestroyOnLoad(host);
         host.hideFlags = HideFlags.HideAndDontSave;
         host.AddComponent<CapeDriver>();
@@ -51,6 +51,23 @@ public class Plugin : BasePlugin
         // methods and crashed the game. CapeSwap watches the capes each frame instead.
         Log.LogInfo($"Cape Editor {Version} loaded: {MenuKey.Value} opens the menu, Shift+{ToggleKey.Value} turns the custom cape on/off. " +
                     $"{Library.Designs.Count} custom cape(s) in {Library.Root}");
+    }
+
+    static GameObject host;
+
+    /// FIH Mods Menu can switch the mod off without restarting: every cape gets the game's own look back.
+    public override bool Unload()
+    {
+        try { Menu.Shutdown(); } catch (Exception e) { Log.LogWarning($"switch off (menu): {e.Message}"); }
+        GameControls.ReleaseNow();
+        try { CapeSwap.RestoreAll(); } catch (Exception e) { Log.LogWarning($"switch off (capes): {e.Message}"); }
+        try { SyncLink.Stop(); } catch (Exception e) { Log.LogWarning($"switch off (FIH Sync): {e.Message}"); }
+        Ui.Shutdown();
+        Worker.Stop();
+        if (host != null) { host.SetActive(false); Object.Destroy(host); }
+        host = null;
+        Log.LogInfo("Cape Editor switched off: your cape is the game's again");
+        return true;
     }
 
     static string folder;

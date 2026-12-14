@@ -27,7 +27,15 @@ internal static class Ui
 
     internal static TMP_FontAsset semiBold, medium;
     internal static Sprite rounded, small, circle, ring;
-    static GameObject toast;
+    static GameObject toast, toastCanvas, events;
+
+    /// The mod is being switched off: the toast and our EventSystem go.
+    internal static void Shutdown()
+    {
+        if (toastCanvas != null) Object.Destroy(toastCanvas);
+        if (events != null) Object.Destroy(events);
+        toast = toastCanvas = events = null;
+    }
     static RectTransform toastChip;
     static TextMeshProUGUI toastText;
     static CanvasGroup toastGroup;
@@ -45,7 +53,7 @@ internal static class Ui
         circle = MakeRounded(64, 32, 0);
         ring = MakeRounded(64, 18, 4);
 
-        var canvas = MakeCanvas("Cape Editor Toast", 30040);
+        var canvas = toastCanvas = MakeCanvas("Cape Editor Toast", 30040);
         toastChip = Node(canvas.transform, "Toast");
         Anchor(toastChip, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(100f, 50f));
         var back = Fill(toastChip, rounded, new Color(0.05f, 0.08f, 0.11f, 0.88f));
@@ -98,7 +106,7 @@ internal static class Ui
     internal static void EnsureEventSystem()
     {
         if (EventSystem.current != null) return;
-        var go = new GameObject("Cape Editor Events");
+        var go = events = new GameObject("Cape Editor Events");
         Object.DontDestroyOnLoad(go);
         go.AddComponent<EventSystem>();
         go.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();

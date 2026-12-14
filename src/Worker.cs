@@ -28,6 +28,12 @@ internal static class Worker
         thread.Start();
     }
 
+    /// The mod is being switched off: the picture thread finishes its current job and ends.
+    public static void Stop()
+    {
+        try { jobs.CompleteAdding(); } catch (ObjectDisposedException) { }
+    }
+
     static void Loop()
     {
         try
